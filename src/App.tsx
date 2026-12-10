@@ -1,0 +1,74 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppProvider } from './context/AppContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import AppShell from './components/AppShell';
+import AuthPage from './pages/AuthPage';
+import { hasSession } from './features/auth/session';
+import { useApp } from './context/AppContext';
+import FloatingMentorBubble from './components/FloatingMentorBubble';
+import LandingPage from './pages/LandingPage';
+import OnboardingPage from './pages/OnboardingPage';
+import LearnerDashboard from './pages/LearnerDashboard';
+import DiscoverPage from './pages/DiscoverPage';
+import CareersPage from './pages/CareersPage';
+import AcademicsPage from './pages/AcademicsPage';
+import MissionsPage from './pages/MissionsPage';
+import RoadmapPage from './pages/RoadmapPage';
+import OpportunitiesPage from './pages/OpportunitiesPage';
+import PortfolioPage from './pages/PortfolioPage';
+import MentorPage from './pages/MentorPage';
+import SchoolDashboardPage from './pages/SchoolDashboardPage';
+import ProfilePage from './pages/ProfilePage';
+
+function WorkspaceGate() {
+  const { profile } = useApp();
+  if (!hasSession()) return <Navigate to="/login" replace />;
+  if (!profile?.onboardingCompleted) return <Navigate to="/onboarding" replace />;
+  return <AppShell />;
+}
+
+function OnboardingGate() {
+  return hasSession() ? <OnboardingPage /> : <Navigate to="/register" replace />;
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AppProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/explore-careers" element={<CareersPage publicMode />} />
+              <Route path="/login" element={<AuthPage key="login" />} />
+              <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+              <Route path="/forgot-password" element={<AuthPage key="forgot" mode="forgot" />} />
+              <Route path="/onboarding" element={<OnboardingGate />} />
+              <Route path="/app" element={<WorkspaceGate />}>
+                <Route index element={<LearnerDashboard />} />
+                <Route path="discover" element={<DiscoverPage />} />
+                <Route path="careers" element={<CareersPage />} />
+                <Route path="academics" element={<AcademicsPage />} />
+                <Route path="missions" element={<MissionsPage />} />
+                <Route path="roadmap" element={<RoadmapPage />} />
+                <Route path="opportunities" element={<OpportunitiesPage />} />
+                <Route path="portfolio" element={<PortfolioPage />} />
+                <Route path="mentor" element={<MentorPage />} />
+                <Route path="school" element={<SchoolDashboardPage />} />
+                <Route path="profile" element={<ProfilePage />} />
+              </Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+            <FloatingMentorBubble />
+          </BrowserRouter>
+        </AppProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  );
+}

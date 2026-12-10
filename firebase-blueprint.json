@@ -1,0 +1,301 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner or school educator account profile and onboarding settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lastName": { "type": "string", "maxLength": 80 },
+        "role": { "type": "string", "enum": ["learner", "educator"] },
+        "grade": { "type": "number" },
+        "schoolName": { "type": "string", "maxLength": 140 },
+        "schoolCode": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "province": { "type": "string", "maxLength": 60 },
+        "ageGroup": { "type": "string", "maxLength": 30 },
+        "subjects": { "type": "array" },
+        "academicGoals": { "type": "string", "maxLength": 500 },
+        "interests": { "type": "array" },
+        "favouriteActivities": { "type": "array" },
+        "strengths": { "type": "array" },
+        "workEnvironment": { "type": "string", "maxLength": 100 },
+        "careerInterests": { "type": "array" },
+        "ambitions": { "type": "string", "maxLength": 500 },
+        "shareAcademicSummaryWithSchool": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "firstName", "role", "schoolCode", "shareAcademicSummaryWithSchool", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "AcademicResult": {
+      "title": "AcademicResult",
+      "description": "Single subject term mark recorded by a learner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grade": { "type": "number" },
+        "year": { "type": "number" },
+        "term": { "type": "number" },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "markObtained": { "type": "number" },
+        "maxMark": { "type": "number" },
+        "percentage": { "type": "number" },
+        "source": { "type": "string", "enum": ["manual", "report_extract"] },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grade", "year", "term", "subject", "markObtained", "maxMark", "percentage", "source", "createdAt", "updatedAt"]
+    },
+    "ImprovementPlan": {
+      "title": "ImprovementPlan",
+      "description": "Editable subject improvement plan with checklist tasks.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "reason": { "type": "string", "maxLength": 400 },
+        "objective": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "weeklySessions": { "type": "number" },
+        "revisionActivities": { "type": "array" },
+        "resources": { "type": "array" },
+        "targetDate": { "type": "string", "maxLength": 30 },
+        "tasks": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "subject", "objective", "weeklySessions", "tasks", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Diagnostic subject quiz attempt for identifying topic-level gaps.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "score": { "type": "number" },
+        "total": { "type": "number" },
+        "weakTopics": { "type": "array" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "subject", "score", "total", "weakTopics", "completedAt"]
+    },
+    "DiscoveryAssessment": {
+      "title": "DiscoveryAssessment",
+      "description": "Personal discovery answers and rules-based career recommendations.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "interests": { "type": "array" },
+        "strengths": { "type": "array" },
+        "favouriteSubjects": { "type": "array" },
+        "problemSolvingPref": { "type": "number" },
+        "creativePracticalPref": { "type": "number" },
+        "peopleSystemsPref": { "type": "number" },
+        "workEnvironment": { "type": "string", "maxLength": 100 },
+        "ambitions": { "type": "string", "maxLength": 600 },
+        "strongMatches": { "type": "array" },
+        "worthExploring": { "type": "array" },
+        "unexpectedPossibilities": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "interests", "strengths", "favouriteSubjects", "problemSolvingPref", "creativePracticalPref", "peopleSystemsPref", "strongMatches", "worthExploring", "unexpectedPossibilities", "createdAt"]
+    },
+    "MissionAttempt": {
+      "title": "MissionAttempt",
+      "description": "Completed Career Mission Lab simulation and reflection.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "missionId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "missionTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "skillsExplored": { "type": "array" },
+        "enjoyed": { "type": "string", "maxLength": 50 },
+        "learned": { "type": "string", "maxLength": 600 },
+        "difficult": { "type": "string", "maxLength": 600 },
+        "exploreFurther": { "type": "string", "maxLength": 50 },
+        "artifactSummary": { "type": "string", "maxLength": 800 },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "missionId", "missionTitle", "skillsExplored", "enjoyed", "learned", "completedAt"]
+    },
+    "FutureRoadmap": {
+      "title": "FutureRoadmap",
+      "description": "Learner personalised Future Roadmap including Plan B pathways.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "careerGoal": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "careerId": { "type": "string", "maxLength": 80 },
+        "grade": { "type": "number" },
+        "academicGoals": { "type": "string", "maxLength": 500 },
+        "subjectPlanning": { "type": "array" },
+        "skillsToDevelop": { "type": "array" },
+        "qualificationsToExplore": { "type": "array" },
+        "institutionsToResearch": { "type": "array" },
+        "fundingNotes": { "type": "string", "maxLength": 500 },
+        "planBPathways": { "type": "array" },
+        "tasks": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "careerGoal", "grade", "tasks", "planBPathways", "createdAt", "updatedAt"]
+    },
+    "SavedOpportunity": {
+      "title": "SavedOpportunity",
+      "description": "Bookmarked study or funding opportunity and application status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "opportunityId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "oppType": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["saved", "researching", "applying", "submitted"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "opportunityId", "title", "status", "createdAt", "updatedAt"]
+    },
+    "SavedCareer": {
+      "title": "SavedCareer",
+      "description": "Bookmarked career profile for quick access and comparison.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "careerId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "careerId", "title", "createdAt"]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Talent Passport project, certificate, or achievement record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "skillsDemonstrated": { "type": "array" },
+        "projectDate": { "type": "string", "maxLength": 30 },
+        "attachmentName": { "type": "string", "maxLength": 160 },
+        "evidenceType": { "type": "string", "enum": ["project", "mission", "certificate", "volunteer"] },
+        "verifiedByTeacher": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "description", "skillsDemonstrated", "evidenceType", "verifiedByTeacher", "createdAt", "updatedAt"]
+    },
+    "MentorConversation": {
+      "title": "MentorConversation",
+      "description": "Saved AI Future Mentor conversation history.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "messages": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "messages", "createdAt", "updatedAt"]
+    },
+    "SchoolSharedSummary": {
+      "title": "SchoolSharedSummary",
+      "description": "Consent-gated high-level participation and support summary visible to authorised school educators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "grade": { "type": "number" },
+        "schoolName": { "type": "string", "maxLength": 140 },
+        "schoolCode": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "consentGiven": { "type": "boolean" },
+        "supportRequested": { "type": "boolean" },
+        "supportTopic": { "type": "string", "maxLength": 300 },
+        "averageBand": { "type": "string", "maxLength": 60 },
+        "subjectsNeedingAttention": { "type": "array" },
+        "completedMissionsCount": { "type": "number" },
+        "careerInterests": { "type": "array" },
+        "roadmapGoal": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "firstName", "grade", "schoolCode", "consentGiven", "supportRequested", "updatedAt"]
+    },
+    "SchoolResource": {
+      "title": "SchoolResource",
+      "description": "Career guidance material or opportunity shared by a school educator.",
+      "type": "object",
+      "properties": {
+        "educatorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "educatorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "schoolCode": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 60 },
+        "targetGrades": { "type": "array" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["educatorUid", "educatorName", "schoolCode", "title", "category", "description", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and onboarding settings (PII restricted strictly to owner)."
+    },
+    "/users/{userId}/academicResults/{resultId}": {
+      "schema": { "$ref": "#/entities/AcademicResult" },
+      "description": "Private learner academic results."
+    },
+    "/users/{userId}/improvementPlans/{planId}": {
+      "schema": { "$ref": "#/entities/ImprovementPlan" },
+      "description": "Private learner academic improvement plans."
+    },
+    "/users/{userId}/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Private learner diagnostic quiz attempts."
+    },
+    "/users/{userId}/discoveryAssessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/DiscoveryAssessment" },
+      "description": "Private learner personal discovery assessments."
+    },
+    "/users/{userId}/missionAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/MissionAttempt" },
+      "description": "Private learner completed career mission attempts."
+    },
+    "/users/{userId}/roadmaps/{roadmapId}": {
+      "schema": { "$ref": "#/entities/FutureRoadmap" },
+      "description": "Private learner Future Roadmaps."
+    },
+    "/users/{userId}/savedOpportunities/{oppId}": {
+      "schema": { "$ref": "#/entities/SavedOpportunity" },
+      "description": "Private learner saved opportunities."
+    },
+    "/users/{userId}/savedCareers/{careerId}": {
+      "schema": { "$ref": "#/entities/SavedCareer" },
+      "description": "Private learner saved careers."
+    },
+    "/users/{userId}/portfolioProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Private learner Talent Passport portfolio projects."
+    },
+    "/users/{userId}/mentorConversations/{convId}": {
+      "schema": { "$ref": "#/entities/MentorConversation" },
+      "description": "Private learner AI Future Mentor conversations."
+    },
+    "/schoolSharedSummaries/{userId}": {
+      "schema": { "$ref": "#/entities/SchoolSharedSummary" },
+      "description": "Consent-gated non-PII academic support and career participation summary."
+    },
+    "/schoolResources/{resourceId}": {
+      "schema": { "$ref": "#/entities/SchoolResource" },
+      "description": "School guidance resources shared by educators."
+    }
+  }
+}
