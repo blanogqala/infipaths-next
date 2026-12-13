@@ -523,7 +523,7 @@ export default function OnboardingPage() {
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={() => handleFinish(true)}
+                    onClick={() => handleFinish()}
                     className="px-4 py-2.5 rounded-2xl border border-[var(--border-subtle)] text-[var(--text-secondary)] text-sm font-semibold hover:bg-[var(--surface-subtle)] cursor-pointer"
                   >
                     Finish with current choices
