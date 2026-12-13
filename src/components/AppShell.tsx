@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, PanelLeftClose, PanelLeftOpen, UserCircle, LogOut } from 'lucide-react';
+import { Menu, X, PanelLeftClose, PanelLeftOpen, UserCircle, LogOut, SlidersHorizontal } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { endSession } from '../features/auth/session';
 import BrandLogo from './BrandLogo';
@@ -35,27 +35,46 @@ export default function AppShell() {
     </nav>;
   }
 
+  function accountLinks(compact = false) {
+    const profileLabel = [profile?.firstName, profile?.grade ? `Gr ${profile.grade}` : ''].filter(Boolean).join(' · ') || 'My profile';
+
+    return (
+      <nav className="infi-sidebar-account" aria-label="Account and setup">
+        <NavLink to="/app/profile" title="My profile" aria-label="My profile"
+          className={({ isActive }) => `infi-sidebar-link infi-profile-link ${isActive ? 'active' : ''}`}>
+          <UserCircle size={20} aria-hidden="true" />
+          {!compact && <span>{profileLabel}</span>}
+        </NavLink>
+        {profile?.role !== 'educator' && (
+          <Link to="/onboarding" className="infi-sidebar-link infi-setup-link" title="Setup Wizard" aria-label="Setup Wizard">
+            <SlidersHorizontal size={20} aria-hidden="true" />
+            {!compact && <span>Setup Wizard</span>}
+          </Link>
+        )}
+      </nav>
+    );
+  }
+
   return (
     <div className={`infi-workspace ${collapsed ? 'infi-workspace--collapsed' : ''}`}>
       <aside className="infi-sidebar no-print" aria-label="Desktop sidebar">
-        <div className="infi-sidebar-brand"><Link to={items[0].to}><BrandLogo showText={!collapsed} /></Link></div>
+        <div className="infi-sidebar-brand"><Link to="/" aria-label="InfiPaths landing page"><BrandLogo showText={!collapsed} /></Link></div>
         <button className="infi-collapse" type="button" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}>
           {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
           {!collapsed && <span>Collapse menu</span>}
         </button>
         {links(collapsed)}
-        {!collapsed && <div className="infi-sidebar-caption">YOUR FUTURE. YOUR PATH.</div>}
+        {accountLinks(collapsed)}
       </aside>
       <div className="infi-workspace-content">
         <header className="infi-workspace-header no-print">
           <div className="infi-header-context">
             <button className="infi-mobile-menu" onClick={() => setDrawer(true)} aria-label="Open navigation" aria-expanded={drawer}><Menu size={23} /></button>
-            <span className="infi-mobile-brand"><BrandLogo size="sm" /></span>
+            <Link to="/" className="infi-mobile-brand" aria-label="InfiPaths landing page"><BrandLogo size="sm" /></Link>
             <span className="infi-desktop-context">{profile?.schoolName || 'My learning workspace'}{profile?.grade ? ` · Grade ${profile.grade}` : ''}</span>
           </div>
           <div className="infi-header-actions">
             <ThemeSwitcher compact />
-            <Link to="/app/profile" className="infi-header-icon" aria-label="Profile" title="Profile"><UserCircle size={21} /></Link>
             <button className="infi-header-icon" aria-label="Sign out" title="Sign out" onClick={() => { endSession(); navigate('/login'); }}><LogOut size={19} /></button>
           </div>
         </header>
@@ -65,8 +84,9 @@ export default function AppShell() {
       </div>
       {drawer && <div className="infi-drawer-backdrop no-print" onClick={() => setDrawer(false)}>
         <aside className="infi-mobile-drawer" onClick={(event) => event.stopPropagation()} aria-label="Mobile navigation">
-          <div className="infi-drawer-header"><BrandLogo /><button onClick={() => setDrawer(false)} aria-label="Close navigation"><X size={24} /></button></div>
+          <div className="infi-drawer-header"><Link to="/" aria-label="InfiPaths landing page"><BrandLogo /></Link><button onClick={() => setDrawer(false)} aria-label="Close navigation"><X size={24} /></button></div>
           {links()}
+          {accountLinks()}
         </aside>
       </div>}
     </div>

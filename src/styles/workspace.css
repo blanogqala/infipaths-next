@@ -38,3 +38,40 @@
 
 .dark .infi-brand { background: #fff9fa; border-radius: 10px; }
 @media (max-width: 450px) { .infi-workspace-header .infi-header-actions > div { display: none; } }
+
+/* Account shortcuts remain visible below the scrollable primary navigation. */
+.infi-sidebar-account {
+  display: grid;
+  flex-shrink: 0;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+.infi-sidebar-account .infi-profile-link:not(.active) {
+  border-color: var(--border-subtle);
+}
+.infi-sidebar-account .infi-profile-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.infi-sidebar-account .infi-setup-link {
+  background: #fffbeb;
+  border-color: #f5d987;
+  color: #92400e;
+}
+.infi-sidebar-account .infi-setup-link svg {
+  color: #b45309;
+}
+.infi-sidebar-account .infi-setup-link:hover {
+  background: #fef3c7;
+  color: #78350f;
+}
+.dark .infi-sidebar-account .infi-setup-link {
+  background: #422b16;
+  border-color: #946522;
+  color: #fde68a;
+}
+.dark .infi-sidebar-account .infi-setup-link svg {
+  color: #fbbf24;
+}
