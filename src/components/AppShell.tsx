@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, PanelLeftClose, PanelLeftOpen, UserCircle, LogOut, SlidersHorizontal } from 'lucide-react';
+import { Menu, X, PanelLeftClose, PanelLeftOpen, UserCircle, LogOut, SlidersHorizontal, Bell } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { endSession } from '../features/auth/session';
 import BrandLogo from './BrandLogo';
 import ThemeSwitcher from './ThemeSwitcher';
+import { NotificationsProvider, useNotifications } from '../features/notifications/NotificationsContext';
 import { learnerNavigation, schoolNavigation } from './layout/navigation';
 
 export default function AppShell() {
+  return <NotificationsProvider><WorkspaceShell /></NotificationsProvider>;
+}
+
+function WorkspaceShell() {
+  const { unreadCount } = useNotifications();
   const { profile } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
@@ -75,6 +81,13 @@ export default function AppShell() {
           </div>
           <div className="infi-header-actions">
             <ThemeSwitcher compact />
+            <NavLink to="/app/notifications" className={({ isActive }) => `infi-header-icon infi-notification-icon ${isActive ? 'active' : ''}`} aria-label={`Notifications, ${unreadCount} unread`} title="Notifications">
+              <Bell size={20} aria-hidden="true" />
+              {unreadCount > 0 && <span className="infi-notification-dot" aria-hidden="true" />}
+            </NavLink>
+            <NavLink to="/app/profile" className={({ isActive }) => `infi-header-icon ${isActive ? 'active' : ''}`} aria-label="My profile" title="My profile">
+              <UserCircle size={21} aria-hidden="true" />
+            </NavLink>
             <button className="infi-header-icon" aria-label="Sign out" title="Sign out" onClick={() => { endSession(); navigate('/login'); }}><LogOut size={19} /></button>
           </div>
         </header>

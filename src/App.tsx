@@ -25,6 +25,7 @@ import PortfolioPage from './pages/PortfolioPage';
 import MentorPage from './pages/MentorPage';
 import SchoolDashboardPage from './pages/SchoolDashboardPage';
 import ProfilePage from './pages/ProfilePage';
+import NotificationsPage from './pages/NotificationsPage';
 
 function WorkspaceGate() {
   const { profile } = useApp();
@@ -62,6 +63,7 @@ export default function App() {
                 <Route path="mentor" element={<MentorPage />} />
                 <Route path="school" element={<SchoolDashboardPage />} />
                 <Route path="profile" element={<ProfilePage />} />
+                <Route path="notifications" element={<NotificationsPage />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
