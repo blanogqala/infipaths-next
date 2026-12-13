@@ -151,6 +151,7 @@ export default function MissionsPage() {
 
   return (
     <div className="space-y-6">
+      <button type="button" onClick={() => navigate("/app/missions")} className="inline-flex items-center gap-2 text-sm font-bold text-[var(--brand-ink)]"><ArrowLeft size={17} /> Back to Mission Labs</button>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[var(--text-primary)] flex items-center gap-2">
