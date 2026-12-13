@@ -137,11 +137,10 @@ export default function RoadmapPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-[var(--surface-pill)] rounded-2xl self-start">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[var(--surface-pill)] rounded-2xl self-start">
           {[
             { id: 'goals', label: 'My Goals & Plan' },
             { id: 'progress', label: `Milestones (${pct}%)` },
-            { id: 'planb', label: 'Alternative Pathways (Plan B)' },
           ].map((t) => (
             <button
               key={t.id}
@@ -414,7 +413,7 @@ export default function RoadmapPage() {
         </div>
       )}
 
-      {tab === 'planb' && (
+      {(tab === 'goals' || tab === 'planb') && (
         <div className="animate-pop-in bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-3xl p-6 space-y-4">
           <div className="flex items-center gap-2 text-teal-600 dark:text-teal-400">
             <ShieldCheck className="w-5 h-5 animate-float-slow" />

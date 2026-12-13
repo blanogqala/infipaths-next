@@ -33,7 +33,7 @@ function WorkspaceShell() {
     return <nav className="infi-sidebar-links" aria-label="Workspace navigation">
       {items.map(({ label, to, icon: Icon }) => (
         <NavLink key={to} to={to} end={to === '/app'} title={compact ? label : undefined} aria-label={label}
-          className={({ isActive }) => `infi-sidebar-link ${isActive ? 'active' : ''}`}>
+          className={({ isActive }) => `infi-sidebar-link ${(isActive || (to === '/app/discover' && ['/app/academics', '/app/roadmap'].includes(location.pathname)) || (to === '/app/missions' && location.pathname.startsWith('/app/missions/'))) ? 'active' : ''}`}>
           <Icon size={20} aria-hidden="true" />
           {!compact && <span>{label}</span>}
         </NavLink>

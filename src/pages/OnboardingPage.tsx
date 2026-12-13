@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -12,7 +12,7 @@ import {
 import { useApp, UserRole } from '../context/AppContext';
 import BrandLogo from '../components/BrandLogo';
 import ThemeSwitcher from '../components/ThemeSwitcher';
-import { SA_PROVINCES, SA_SUBJECTS_FET, SA_SUBJECTS_GET } from '../data/saCurriculumAndCareers';
+import { SA_PROVINCES, SA_SUBJECTS_FET, SA_SUBJECTS_GET, evaluateDiscoveryMatches } from '../data/saCurriculumAndCareers';
 
 const INTEREST_OPTIONS = [
   'Coding & Software',
@@ -27,6 +27,7 @@ const INTEREST_OPTIONS = [
   'Law & Justice',
   'Practical Hands-On Work',
   'Community Impact',
+  'Research & Investigation',
 ];
 
 const STRENGTH_OPTIONS = [
@@ -39,11 +40,13 @@ const STRENGTH_OPTIONS = [
   'Leadership',
   'Curiosity',
   'Practical Judgement',
+  'Calm Under Pressure',
+  'Spatial Vision',
 ];
 
 export default function OnboardingPage() {
   const navigate = useNavigate();
-  const { profile, saveProfile, updateSchoolConsentAndSupport } = useApp();
+  const { profile, assessments, saveDiscoveryAssessment, saveProfile, updateSchoolConsentAndSupport } = useApp();
 
   const [step, setStep] = useState(1);
   const role = 'learner' as UserRole;
@@ -66,6 +69,11 @@ export default function OnboardingPage() {
   const [workEnvironment, setWorkEnvironment] = useState(profile?.workEnvironment || 'office-tech');
   const [ambitions, setAmbitions] = useState(profile?.ambitions || '');
 
+  const [favourites, setFavourites] = useState<string[]>(assessments[0]?.favouriteSubjects ?? []);
+  const [problemSolvingPref, setProblemSolvingPref] = useState(assessments[0]?.problemSolvingPref ?? 3);
+  const [creativePracticalPref, setCreativePracticalPref] = useState(assessments[0]?.creativePracticalPref ?? 3);
+  const [peopleSystemsPref, setPeopleSystemsPref] = useState(assessments[0]?.peopleSystemsPref ?? 3);
+  const [finished, setFinished] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -82,7 +90,7 @@ export default function OnboardingPage() {
     );
   };
 
-  const handleFinish = async (skipDiscovery = false) => {
+  const handleFinish = async () => {
     if (!firstName.trim()) {
       setError('Please enter your first name.');
       setStep(1);
@@ -91,6 +99,20 @@ export default function OnboardingPage() {
     setError('');
     setSaving(true);
     try {
+      const input = {
+        interests,
+        strengths,
+        favouriteSubjects: favourites.filter((subject) => subjects.includes(subject)),
+        problemSolvingPref, creativePracticalPref, peopleSystemsPref, workEnvironment, ambitions,
+      };
+      const matches = evaluateDiscoveryMatches(input);
+      const hasEvidence = input.interests.length + input.strengths.length + input.favouriteSubjects.length > 0;
+      await saveDiscoveryAssessment({
+        ...input,
+        strongMatches: hasEvidence ? matches.strongMatches.map((m) => m.career.id) : [],
+        worthExploring: hasEvidence ? matches.worthExploring.map((m) => m.career.id) : [],
+        unexpectedPossibilities: hasEvidence ? matches.unexpectedPossibilities.map((m) => m.career.id) : [],
+      });
       await saveProfile({
         role,
         firstName: firstName.trim(),
@@ -102,23 +124,24 @@ export default function OnboardingPage() {
         grade: role === 'educator' ? null : grade,
         subjects: role === 'educator' ? [] : subjects,
         academicGoals: role === 'educator' ? '' : academicGoals.trim(),
-        interests: skipDiscovery ? [] : interests,
-        strengths: skipDiscovery ? [] : strengths,
+        interests,
+        strengths,
         workEnvironment,
-        ambitions: skipDiscovery ? '' : ambitions.trim(),
+        ambitions: ambitions.trim(),
+        careerInterests: hasEvidence ? matches.strongMatches.map((m) => m.career.title) : [],
         shareAcademicSummaryWithSchool: role === 'learner' ? shareWithSchool : false,
         onboardingCompleted: true,
       });
 
-      if (role === 'learner' && shareWithSchool) {
+      if (role === 'learner') {
         await updateSchoolConsentAndSupport({
-          consentGiven: true,
+          consentGiven: shareWithSchool,
           supportRequested: false,
           supportTopic: '',
         });
       }
 
-      navigate(role === 'educator' ? '/app/school' : '/app');
+      setFinished(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save profile right now.');
     } finally {
@@ -128,8 +151,9 @@ export default function OnboardingPage() {
 
   return (
     <div className="min-h-screen bg-[var(--surface-bg)] text-[var(--text-primary)] py-10 px-4">
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-3xl mx-auto">
         <div className="mb-6 space-y-3">
+          {profile?.onboardingCompleted && <Link to="/app" className="text-sm font-semibold text-[var(--brand-ink)]">← Back to dashboard</Link>}
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <BrandLogo size="md" />
@@ -156,6 +180,11 @@ export default function OnboardingPage() {
           </div>
         </div>
 
+        <div className="infi-setup-visual">
+          <div><span className="text-xs font-bold text-[var(--brand-ink)]">YOUR STORY · YOUR FUTURE</span><h2 className="text-xl font-extrabold mt-2">{['Tell us about yourself', 'Your school journey', 'Discover your strengths'][step - 1]}</h2><p className="text-sm text-[var(--text-secondary)] mt-2">Every answer helps us suggest pathways worth exploring. You can update your choices anytime.</p></div>
+          <img src="/src/assets/images/discover_me_fun_1796735061200.jpg" alt="" />
+        </div>
+        <div className="infi-setup-steps">{['About you', 'Academics', 'Interests & strengths'].map((label, index) => <span key={label} className={step === index + 1 ? 'active' : ''}>{index + 1}. {label}</span>)}</div>
         <div className="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-3xl p-6 sm:p-8 shadow-sm">
           {error && (
             <div
@@ -266,7 +295,7 @@ export default function OnboardingPage() {
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={() => handleFinish(true)}
+                    onClick={() => handleFinish()}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[var(--brand-primary)] hover:bg-[var(--brand-dark)] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
                   >
                     {saving ? 'Saving...' : 'Complete Educator Setup'}
@@ -395,6 +424,12 @@ export default function OnboardingPage() {
 
           {step === 3 && role === 'learner' && (
             <div key="step-3" className="space-y-5 animate-pop-in">
+              <div><h3 className="font-bold mb-2">Subjects you enjoy</h3><div className="flex flex-wrap gap-2">{subjects.map((subject) => <button type="button" key={subject} aria-pressed={favourites.includes(subject)} onClick={() => toggleItem(favourites, setFavourites, subject, 5)} className={`infi-choice-pill ${favourites.includes(subject) ? 'active' : ''}`}>{subject}</button>)}</div></div>
+              <div className="grid sm:grid-cols-3 gap-3">{[
+                { label: 'Solving problems', value: problemSolvingPref, set: setProblemSolvingPref },
+                { label: 'Creative & practical work', value: creativePracticalPref, set: setCreativePracticalPref },
+                { label: 'Working with people', value: peopleSystemsPref, set: setPeopleSystemsPref },
+              ].map(({label, value, set}) => <label key={label} className="infi-preference-card">{label} · {value}/5<input aria-label={label} type="range" min={1} max={5} value={value} onChange={(event) => set(Number(event.target.value))} className="w-full accent-[var(--brand-primary)]" /></label>)}</div>
               <div>
                 <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">
                   Areas of Interest (Optional — select up to 6)
@@ -488,15 +523,15 @@ export default function OnboardingPage() {
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={() => handleFinish(true)}
+                    onClick={() => handleFinish()}
                     className="px-4 py-2.5 rounded-2xl border border-[var(--border-subtle)] text-[var(--text-secondary)] text-sm font-semibold hover:bg-[var(--surface-subtle)] cursor-pointer"
                   >
-                    Skip Optional & Finish
+                    Finish with current choices
                   </button>
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={() => handleFinish(false)}
+                    onClick={() => handleFinish()}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl infi-mentor-bubble text-white text-sm font-bold cursor-pointer disabled:opacity-60 active:scale-95 transition-transform shadow-sm"
                   >
                     <Sparkles className="w-4 h-4" />
@@ -509,6 +544,7 @@ export default function OnboardingPage() {
           )}
         </div>
       </div>
+      {finished && <div className="infi-completion-overlay"><section role="dialog" aria-modal="true" aria-labelledby="setup-complete-title" className="infi-completion-card"><CheckCircle2 size={42} className="text-[var(--brand-primary)]"/><h2 id="setup-complete-title" className="text-2xl font-extrabold">Your journey is ready!</h2><p>Explore career suggestions based on your answers, or enter your dashboard. Suggestions are exploratory, not admission decisions.</p><Link autoFocus to="/app/careers?matches=1" className="infi-choice-pill active">See my career matches →</Link><Link to="/app" className="infi-choice-pill">Enter my dashboard</Link></section></div>}
     </div>
   );
 }
