@@ -16,6 +16,7 @@ import {
   CAREER_CATEGORIES,
   CAREERS_LIBRARY,
   CareerProfile,
+  evaluateDiscoveryMatches,
 } from '../data/saCurriculumAndCareers';
 
 const CAREERS_BANNER_IMG = '/src/assets/images/hero_fun_pathways_1796733691638.jpg';
@@ -26,12 +27,30 @@ export default function CareersPage({ publicMode = false }: { publicMode?: boole
   const tab = searchParams.get('tab') || 'explore';
   const selectedId = searchParams.get('id') || '';
 
-  const { savedCareers, toggleSaveCareer } = useApp();
+  const { profile, assessments, savedCareers, toggleSaveCareer } = useApp();
 
   const [category, setCategory] = useState<string>('All');
   const [queryText, setQueryText] = useState('');
   const [compareIds, setCompareIds] = useState<string[]>(['software-developer', 'civil-engineer']);
   const [bannerImgFailed, setBannerImgFailed] = useState(false);
+
+  const matchesOnly = !publicMode && searchParams.get('matches') === '1';
+  const matchReasons = useMemo(() => {
+    if (publicMode || profile?.role !== 'learner') return new Map<string, string>();
+    const latest = assessments[0];
+    const input = {
+      interests: profile.interests,
+      strengths: profile.strengths,
+      favouriteSubjects: latest?.favouriteSubjects?.filter((s) => profile.subjects.includes(s)) ?? profile.subjects,
+      problemSolvingPref: latest?.problemSolvingPref ?? 3,
+      creativePracticalPref: latest?.creativePracticalPref ?? 3,
+      peopleSystemsPref: latest?.peopleSystemsPref ?? 3,
+      workEnvironment: profile.workEnvironment,
+      ambitions: profile.ambitions,
+    };
+    if (!input.interests.length && !input.strengths.length && !input.favouriteSubjects.length) return new Map<string, string>();
+    return new Map(evaluateDiscoveryMatches(input).strongMatches.map((item) => [item.career.id, item.reasons.join(' ')]));
+  }, [profile, assessments, publicMode]);
 
   const filteredCareers = useMemo(() => {
     const q = queryText.toLowerCase().trim();
@@ -42,9 +61,9 @@ export default function CareersPage({ publicMode = false }: { publicMode?: boole
         c.title.toLowerCase().includes(q) ||
         c.shortSummary.toLowerCase().includes(q) ||
         c.recommendedSubjects.some((s) => s.toLowerCase().includes(q));
-      return catOk && textOk;
-    });
-  }, [category, queryText]);
+      return catOk && textOk && (!matchesOnly || matchReasons.has(c.id));
+    }).sort((a, b) => Number(matchReasons.has(b.id)) - Number(matchReasons.has(a.id)));
+  }, [category, queryText, matchesOnly, matchReasons]);
 
   const activeCareer: CareerProfile | undefined = useMemo(
     () => CAREERS_LIBRARY.find((c) => c.id === selectedId),
@@ -341,6 +360,7 @@ export default function CareersPage({ publicMode = false }: { publicMode?: boole
               </select>
             </div>
 
+            {!publicMode && <div className="flex flex-wrap items-center gap-3"><button type="button" aria-pressed={matchesOnly} className={`infi-choice-pill ${matchesOnly ? 'active' : ''}`} onClick={() => setSearchParams((previous) => { const next = new URLSearchParams(previous); if (matchesOnly) next.delete('matches'); else next.set('matches', '1'); return next; })}>My matches ({matchReasons.size})</button><span className="text-xs text-[var(--text-muted)]">Highlighted careers are suggested starting points, not guarantees or restrictions.</span>{matchReasons.size === 0 && <button onClick={() => navigate('/onboarding')} className="text-xs font-bold text-[var(--brand-ink)]">Complete Setup Wizard →</button>}</div>}
             {filteredCareers.length === 0 ? (
               <div className="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-3xl p-8 text-center text-sm text-[var(--text-secondary)]">
                 No careers matched your filter. Try clearing the search box or choosing another category.
@@ -353,18 +373,20 @@ export default function CareersPage({ publicMode = false }: { publicMode?: boole
                   return (
                     <div
                       key={career.id}
-                      className="group bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-sky-400 rounded-3xl p-5 flex flex-col justify-between infi-card-lift shadow-2xs"
+                      className={`group bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-sky-400 rounded-3xl p-5 flex flex-col justify-between infi-card-lift shadow-2xs ${matchReasons.has(career.id) ? "infi-matched-career" : ""}`}
                     >
                       <div>
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200 mb-2">
                           {career.category}
                         </span>
+                        {matchReasons.has(career.id) && <div className="infi-match-label">★ Suggested for you</div>}
                         <h3 className="text-base font-extrabold text-[var(--text-primary)] group-hover:text-[var(--brand-ink)] transition-colors mb-1.5">
                           {career.title}
                         </h3>
                         <p className="text-xs text-[var(--text-secondary)] leading-relaxed mb-3">
                           {career.shortSummary}
                         </p>
+                        {matchReasons.has(career.id) && <p className="text-xs text-[var(--brand-ink)] mb-3">{matchReasons.get(career.id)}</p>}
                         <p className="text-xs text-[var(--text-muted)]">
                           <strong className="text-[var(--text-primary)]">Key subjects:</strong>{' '}
                           {career.recommendedSubjects.slice(0, 3).join(', ')}

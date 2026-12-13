@@ -42,7 +42,8 @@ interface DraftExtractedMark {
 
 export default function AcademicsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get('tab') || 'overview';
+  const requestedTab = searchParams.get('tab') || 'overview';
+  const tab = ['overview', 'upload', 'gaps', 'trends', 'plans'].includes(requestedTab) ? requestedTab : 'overview';
   const {
     profile,
     results,
@@ -337,9 +338,7 @@ export default function AcademicsPage() {
           {[
             { id: 'overview', label: 'Overview' },
             { id: 'upload', label: 'Add / Upload Marks' },
-            { id: 'gaps', label: 'Learning Gaps' },
-            { id: 'trends', label: 'Term Trends' },
-            { id: 'plans', label: 'Improvement Plans' },
+            { id: 'plans', label: 'Improvement & Learning Gaps' },
           ].map((t) => (
             <button
               key={t.id}
@@ -783,7 +782,7 @@ export default function AcademicsPage() {
       )}
 
       {/* Learning Gap Detection & Diagnostic Quizzes */}
-      {tab === 'gaps' && (
+      {(tab === 'plans' || tab === 'gaps') && (
         <div className="grid lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5 space-y-4">
             <div className="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-3xl p-5 space-y-4">
@@ -972,7 +971,7 @@ export default function AcademicsPage() {
       )}
 
       {/* Term Trends (Recharts) */}
-      {tab === 'trends' && (
+      {(tab === 'overview' || tab === 'trends') && (
         <div className="space-y-6">
           {results.length < 2 ? (
             <div className="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-3xl p-8 text-center">

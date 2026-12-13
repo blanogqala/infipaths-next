@@ -62,8 +62,8 @@ export default function LearnerDashboard() {
   let nextAction = {
     title: 'Complete your Personal Discovery profile',
     desc: 'Explore your interests and strengths to see Strong Matches and Unexpected Possibilities.',
-    cta: 'Open Discover Me',
-    to: '/app/discover',
+    cta: 'Open Setup Wizard',
+    to: '/onboarding',
   };
   if (assessments.length > 0 || profile.interests.length > 0) {
     if (missionAttempts.length === 0) {
@@ -108,7 +108,7 @@ export default function LearnerDashboard() {
           : 'Start Discovery',
       desc: 'Explore interests, strengths, and rules-based career suggestions.',
       icon: Compass,
-      to: '/app/discover',
+      to: '/app/careers?matches=1',
       cardTint:
         'bg-gradient-to-br from-amber-50/90 via-white to-orange-50/50 dark:from-[#2B1D0E] dark:via-[#210D11] dark:to-[#24160A] border-amber-200 dark:border-amber-800/40 hover:border-amber-400',
       iconBadge: 'bg-amber-500 text-white shadow-xs',
