@@ -147,3 +147,7 @@
 .infi-lab-choice p { color:var(--text-secondary); font-size:14px; }
 .infi-lab-choice strong { display:flex; align-items:center; gap:7px; color:var(--brand-ink); }
 @media(max-width:640px){ .infi-lab-hub,.infi-setup-visual { grid-template-columns:1fr; } .infi-setup-visual img { max-height:145px; } .infi-hub-tabs a {font-size:11px;} }
+
+
+/* Keep the InfiPaths brand palette fixed: remove the former profile colour playground. */
+.max-w-3xl > div:has(.lucide-palette) { display: none !important; }
