@@ -1,32 +1,84 @@
-.infi-auth { min-height: 100dvh; display: grid; justify-items: center; align-content: center; position: relative; padding: 52px 16px 34px; background: #fae7eb url('/images/auth-career-clouds-real.webp') center / 100% 100% no-repeat; color: #21171b; }
-.infi-auth-back { position: absolute; top: 12px; right: 20px; display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 650; color: #68020f; border: 1px solid #efd0d8; padding: 8px 13px; border-radius: 30px; background: #fff8fa; }
-.infi-auth-card { width: min(39vw, 590px); padding: clamp(22px, 2.6vw, 36px); border: 1px solid #f1d8df; border-radius: 28px; background: white; box-shadow: 0 20px 65px #68020f22; }
+.infi-auth {
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 52px 16px 34px;
+  background-color: var(--surface-bg);
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--surface-bg) 28%, transparent), color-mix(in srgb, var(--surface-bg) 48%, transparent)),
+    url('/images/auth-career-clouds-real.webp');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  color: var(--text-primary);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+.infi-auth-back {
+  position: absolute; top: 12px; right: 20px; z-index: 2;
+  display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 650;
+  color: var(--brand-ink); border: 1px solid var(--border-tint); padding: 8px 13px;
+  border-radius: 30px; background: var(--surface-card);
+}
+.infi-auth-card {
+  position: relative; z-index: 1;
+  width: min(39vw, 590px); padding: clamp(22px, 2.6vw, 36px);
+  border: 1px solid var(--border-subtle); border-radius: 28px;
+  background: var(--surface-card); color: var(--text-primary);
+  box-shadow: 0 20px 65px rgba(40, 5, 15, .18);
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+}
 .infi-auth-logo { display: flex; justify-content: center; margin-bottom: 16px; }
 .infi-auth-intro { text-align: center; }
-.infi-auth-intro h1 { font-size: clamp(27px, 3vw, 38px); font-weight: 800; line-height: 1.12; }
-.infi-auth-intro p { margin: 8px 0 16px; color: #74656b; font-size: 14px; }
+.infi-auth-intro h1 { color: var(--text-primary); font-size: clamp(27px, 3vw, 38px); font-weight: 800; line-height: 1.12; }
+.infi-auth-intro p { margin: 8px 0 16px; color: var(--text-muted); font-size: 14px; }
 .infi-auth-portals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin-bottom: 16px; }
-.infi-auth-portals button { display: grid; justify-items: center; gap: 7px; padding: 13px 4px; border: 1px solid #e5dce0; border-radius: 13px; color: #68020f; font-size: 13px; font-weight: 650; }
-.infi-auth-portals button[aria-pressed='true'] { background: #fff0f4; border: 2px solid #68020f; }
-.infi-auth-card label { display: block; font-size: 13px; font-weight: 650; margin-top: 13px; }
-.infi-auth-card input { width: 100%; min-width: 0; border: 1px solid #e4dce0; background: #faf9fb; border-radius: 10px; padding: 12px; margin-top: 6px; font-size: 16px; }
+.infi-auth-portals button {
+  display: grid; justify-items: center; gap: 7px; padding: 13px 4px;
+  border: 1px solid var(--border-subtle); border-radius: 13px;
+  color: var(--brand-ink); background: var(--surface-card); font-size: 13px; font-weight: 650;
+}
+.infi-auth-portals button[aria-pressed='true'] { background: var(--surface-tint); border: 2px solid var(--brand-primary); }
+.infi-auth-card label { display: block; color: var(--text-secondary); font-size: 13px; font-weight: 650; margin-top: 13px; }
+.infi-auth-card input {
+  width: 100%; min-width: 0; border: 1px solid var(--border-strong);
+  background: var(--surface-subtle); color: var(--text-primary);
+  border-radius: 10px; padding: 12px; margin-top: 6px; font-size: 16px;
+}
+.infi-auth-card input::placeholder { color: var(--text-muted); }
 .infi-auth-password-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .infi-auth-password-label a { font-size: 12px; }
 .infi-auth-password { position: relative; }
 .infi-auth-password input { padding-right: 45px; }
-.infi-auth-password button { position: absolute; right: 5px; top: 7px; height: 46px; width: 38px; display: grid; place-items: center; color: #68020f; }
+.infi-auth-password button { position: absolute; right: 5px; top: 7px; height: 46px; width: 38px; display: grid; place-items: center; color: var(--brand-ink); }
 .infi-auth-primary,.infi-auth-secondary { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 45px; padding: 11px; margin-top: 14px; border-radius: 12px; font-size: 13px; font-weight: 750; }
-.infi-auth-primary { background: #f21137; color: white; }
-.infi-auth-secondary { border: 1.5px solid #68020f; color: #68020f; }
-.infi-auth-links { display: grid; gap: 6px; margin: 14px 0; font-size: 13px; color: #74656b; }
-.infi-auth-card a:not(.infi-auth-logo) { color: #68020f; font-weight: 750; }
-.infi-auth-card small { display: block; color: #74656b; font-size: 11px; line-height: 1.5; }
-.infi-auth-notice { background: #fff0f4; border-radius: 10px; padding: 10px; margin-top: 12px; color: #68020f; font-size: 13px; }
+.infi-auth-primary { background: var(--brand-primary); color: #fff; }
+.infi-auth-secondary { border: 1.5px solid var(--brand-primary); color: var(--brand-ink); background: var(--surface-card); }
+.infi-auth-links { display: grid; gap: 6px; margin: 14px 0; font-size: 13px; color: var(--text-muted); }
+.infi-auth-card a:not(.infi-auth-logo) { color: var(--brand-ink); font-weight: 750; }
+.infi-auth-card small { display: block; color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+.infi-auth-notice { background: var(--surface-tint); border: 1px solid var(--border-tint); border-radius: 10px; padding: 10px; margin-top: 12px; color: var(--brand-ink); font-size: 13px; }
 .infi-auth-mobile-art { display: none; }
-@media (max-width: 900px) {
- .infi-auth { background: linear-gradient(155deg,#fcf1f5,#f8dce4); padding: 52px 12px 16px; }
- .infi-auth-card { width: min(100%,530px); margin-block: -4px; }
- .infi-auth-mobile-art { display: block; width: min(100%,570px); aspect-ratio: 960/310; background: url('/images/auth-clouds-mobile-1.webp') center/contain no-repeat; }
- .infi-auth-mobile-art--bottom { background-image: url('/images/auth-clouds-mobile-2.webp'); }
+.dark .infi-auth {
+  background-image:
+    linear-gradient(135deg, rgba(20, 8, 10, .48), rgba(20, 8, 10, .68)),
+    url('/images/auth-career-clouds-real.webp');
 }
-@media (max-width: 600px) { .infi-auth-card { padding: 22px 18px; border-radius: 22px; } .infi-auth-logo img { width: 170px; } }
+.dark .infi-auth-card { box-shadow: 0 24px 70px rgba(0,0,0,.48); }
+@media (max-width: 900px) {
+  .infi-auth {
+    background-image: linear-gradient(155deg, color-mix(in srgb, var(--surface-bg) 45%, transparent), color-mix(in srgb, var(--surface-bg) 60%, transparent));
+    padding: 52px 12px 16px;
+  }
+  .infi-auth-card { width: min(100%,530px); margin-block: -4px; }
+  .infi-auth-mobile-art { display: block; width: min(100%,570px); aspect-ratio: 960/310; background: url('/images/auth-clouds-mobile-1.webp') center/contain no-repeat; }
+  .infi-auth-mobile-art--bottom { background-image: url('/images/auth-clouds-mobile-2.webp'); }
+  .dark .infi-auth-mobile-art { filter: brightness(.72) saturate(.85); }
+}
+@media (max-width: 600px) {
+  .infi-auth-card { padding: 22px 18px; border-radius: 22px; }
+  .infi-auth-logo img { width: 170px; }
+}
