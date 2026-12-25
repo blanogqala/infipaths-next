@@ -277,3 +277,21 @@ A second pass inspected all 36 tracked TypeScript/TSX files under `frontend/src`
 4. Replace the browser session flag with real auth session state before enabling protected routes.
 5. Move AppContext mutations and localStorage-backed learner records into domain API calls, feature by feature. Keep only non-sensitive UI preferences in localStorage.
 6. Only then change frontend `dev`/start scripts to Vite and remove the legacy `frontend/server.ts` and `frontend/server/` tree.
+
+
+## 11. Authentication library compatibility check
+
+The planning documents approve Option B only subject to a mature-library/security review and a safe Firebase migration plan. A current review of Better Auth's official documentation supports it as a viable candidate for this Express + PostgreSQL + Prisma project:
+
+- Better Auth documents a Prisma adapter for PostgreSQL. Its current adapter guide states that Prisma 6 or earlier can retain the existing Prisma Client setup, with a driver adapter optional; this is compatible with the repository's current Prisma 6.19 dependency. The guide also describes generating the required schema and then applying it through Prisma migrations.
+- Better Auth's Express integration documents the Node handler at `/api/auth/*` for Express 4 and explicitly requires mounting it before `express.json()`, because the JSON parser consumes the request stream.
+- Better Auth's installation documentation requires a high-entropy secret of at least 32 characters and a configured base URL.
+- The library's database schema includes user, session, account and verification records. These must be reconciled with InfiPaths' existing User model and application roles rather than blindly replacing the application data model.
+
+**Decision:** retain Better Auth as the preferred Option B candidate for implementation, subject to a pinned version, dependency/security review, generated schema reconciliation, email delivery integration, secure cookie/origin configuration, rate limiting, account recovery tests and the documented migration/rollback plan. Do not claim authentication is implemented merely because the package is added. Do not enable production sign-up until verification and password-reset email delivery are operational.
+
+Official references reviewed:
+- Better Auth Prisma adapter: https://better-auth.com/docs/adapters/prisma
+- Better Auth Express integration: https://better-auth.com/docs/integrations/express
+- Better Auth installation and secret requirements: https://better-auth.com/docs/installation
+- Better Auth database core schema: https://better-auth.com/docs/concepts/database
