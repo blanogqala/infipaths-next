@@ -26,6 +26,7 @@ import MentorPage from './pages/MentorPage';
 import SchoolDashboardPage from './pages/SchoolDashboardPage';
 import ProfilePage from './pages/ProfilePage';
 import NotificationsPage from './pages/NotificationsPage';
+import { ToastProvider } from './components/feedback/ToastProvider';
 
 function WorkspaceGate() {
   const { profile } = useApp();
