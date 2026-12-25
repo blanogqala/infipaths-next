@@ -1,6 +1,6 @@
 # Implementation status
 
-## Completed in this foundation branch
+## Frontend hosting configuration\n- The Vercel project `infipaths-next` has been configured with `rootDirectory=frontend` so Vite builds from the preserved frontend folder. Backend remains a separate deployment target and is not deployed to Vercel by this project.\n\n## Completed in this foundation branch
 - Preserved the existing Vite/React application under `frontend/`.
 - Added an independent Express + TypeScript backend under `backend/`.
 - Added environment validation, Helmet, CORS allow-listing, JSON size limits and API rate limiting.
