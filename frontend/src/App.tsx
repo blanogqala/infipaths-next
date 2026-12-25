@@ -43,6 +43,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider>
+        <ToastProvider>
         <AppProvider>
           <BrowserRouter>
             <Routes>
@@ -73,6 +74,7 @@ export default function App() {
             <FloatingMentorBubble />
           </BrowserRouter>
         </AppProvider>
+        </ToastProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );
