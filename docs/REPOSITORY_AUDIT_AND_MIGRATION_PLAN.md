@@ -247,3 +247,33 @@ The Firebase migration is therefore staged: extract security invariants and acco
 - The six-page technical blueprint defines the product/account model, Option B authentication direction, backend modules, database entities, school/individual commercial model, payment/webhook rules, Level 1–3 experiences, AI boundaries, POPIA controls and definition of a successful foundation.
 - The five-page partner briefing reinforces the modular Express monolith, PostgreSQL + Prisma + pgvector, provider benchmarking, RAG, learner memory, security, performance and nine-stage delivery sequence.
 - The partner briefing explicitly places repository audit first and describes the target architecture as a planning baseline, not an implementation or security certification.
+
+
+## 10. Follow-up source scan (complete frontend TypeScript source set)
+
+A second pass inspected all 36 tracked TypeScript/TSX files under `frontend/src`, plus the frontend Vite/package configuration and legacy server callers.
+
+### Confirmed runtime coupling
+
+- `frontend/package.json` currently starts `tsx server.ts` for both `dev` and `start`; therefore the frontend's current local development entry point depends on the legacy server.
+- `frontend/src/components/FloatingMentorBubble.tsx` calls the legacy `POST /api/mentor/chat` route and sends a browser-built `learnerContext` plus client-supplied message history.
+- `frontend/src/pages/MentorPage.tsx` calls `GET /api/health` and `POST /api/mentor/chat`, also sending browser-built learner context/history.
+- `frontend/src/pages/AcademicsPage.tsx` calls `POST /api/academic/extract-report`.
+- The legacy server additionally exposes career, discovery and opportunity routes. No direct caller was found for those routes in the inspected source set; keep them as product-domain requirements and check whether they are called through any external consumer before retirement.
+- `frontend/src/services/api/client.ts` is present but no import/use of `apiRequest` was found in the inspected frontend source set. Its default base path is `/api/v1`, while the active legacy calls use unversioned `/api/...` paths. Standardise callers on this typed client during migration and add an explicit Vite development proxy to the backend.
+- `frontend/src/context/AppContext.tsx` owns the current in-memory workspace and persists learner, academic, discovery, mission, roadmap, saved career/opportunity, portfolio, mentor and school dashboard data to `localStorage`. It also loads prefilled demonstration learner/school datasets.
+- `frontend/src/features/auth/session.ts` implements a browser `sessionStorage` flag, not authentication. `AuthPage.tsx` and the landing flow call it; protected routes currently depend on this prototype state.
+- Notifications and some UI preferences/sidebar state are also browser-persisted. UI-only preferences may remain local; learner, school, academic, AI and entitlement records must move to authenticated backend APIs.
+- `InnovationStudio.tsx` stores ideas in its own localStorage key and must be included in the project/innovation data migration.
+- No Firebase SDK import was found in the 36 inspected `frontend/src` TypeScript/TSX files or the legacy Express server. However, Firebase client/admin/security-plugin packages, Firebase configuration/blueprint files, Firestore rules and Firestore rule test specifications remain tracked. Confirm the complete repository/lockfile/deployment reference scan before removing those packages and artifacts.
+- The frontend package also includes server-only packages such as Express, Helmet, express-rate-limit and dotenv, plus `tsx` and Node/Express types. These belong in backend only if actually required there. `@google/genai` is used by the legacy Gemini server service and must remain backend-side during migration. `@supabase/supabase-js` and `firebase-admin` appear unused in the inspected source set, but remove only after checking all config/build/deployment references.
+- The current Vite config has no API proxy configured. It also has a custom build plugin that copies `src/assets` to `dist/src/assets`; preserve and test this behaviour because the source comment explicitly documents its use by root-relative image URLs.
+
+### Updated migration order for the three active legacy API callers
+
+1. Implement protected, versioned `POST /api/v1/ai/conversations/:conversationId/messages` (or an equivalent documented contract) with authenticated actor identity, ownership checks, server-assembled minimal learner context, stored conversation history, provider routing and rate/cost controls. Do not accept arbitrary learner identity/context from the browser.
+2. Implement a protected academic document extraction flow. Validate actual file bytes and MIME, enforce size limits, store files privately or process transiently, and return extracted marks as an untrusted draft requiring learner review before saving.
+3. Add typed API client methods and Vite proxy configuration; migrate MentorPage, FloatingMentorBubble and AcademicsPage away from direct unversioned `fetch('/api/...')` calls.
+4. Replace the browser session flag with real auth session state before enabling protected routes.
+5. Move AppContext mutations and localStorage-backed learner records into domain API calls, feature by feature. Keep only non-sensitive UI preferences in localStorage.
+6. Only then change frontend `dev`/start scripts to Vite and remove the legacy `frontend/server.ts` and `frontend/server/` tree.
