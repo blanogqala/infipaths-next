@@ -60,6 +60,8 @@ model LearnerProfile {
   conversations  AIConversation[]
   entitlements   Entitlement[]
   seatAllocations SeatAllocation[]
+  individualSubscriptions IndividualSubscription[]
+  consentRecords ConsentRecord[]
 }
 
 model School {
@@ -220,6 +222,7 @@ model ConsentRecord {
   granted     Boolean
   policyVersion String
   recordedAt  DateTime @default(now())
+  learner     LearnerProfile @relation(fields: [learnerId], references: [id], onDelete: Cascade)
   @@index([learnerId, purpose, recordedAt])
 }
 
