@@ -1,9 +1,18 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies and generated output
 node_modules/
-build/
+**/node_modules/
 dist/
+**/dist/
 coverage/
+**/coverage/
+backend/prisma/*.db
 .DS_Store
 *.log
-.env*
-!.env.example
-.data/
